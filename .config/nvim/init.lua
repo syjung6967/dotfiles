@@ -132,6 +132,9 @@ vim.pack.add({
   -- nvim >= 0.5.0 has built-in LSP client support.
   'https://github.com/neovim/nvim-lspconfig',
 
+  -- Standalone linter which does not run node.js
+  'https://github.com/mfussenegger/nvim-lint',
+
   -- Git wrapper
   'https://github.com/tpope/vim-fugitive',
 
@@ -176,6 +179,16 @@ vim.keymap.set('n', '<leader>fh', builtin.help_tags, { desc = 'Telescope help ta
 vim.api.nvim_create_autocmd('FileType', {
   callback = function()
     pcall(vim.treesitter.start)
+  end,
+})
+
+-- Enable standalone linter
+require('lint').linters_by_ft = {
+  sh = { 'shellcheck' },
+}
+vim.api.nvim_create_autocmd({ 'BufWritePost' }, {
+  callback = function()
+    require('lint').try_lint()
   end,
 })
 

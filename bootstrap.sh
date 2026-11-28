@@ -26,10 +26,14 @@ ensure() {
 
 ensure "Git"         git         "git --version | awk '{print \$3}'" \
 	"apt_install git"
+ensure "jq"          jq          "jq --version | sed 's/^jq-//'" \
+	"apt_install jq"
 ensure "ripgrep"     rg          "rg --version | awk 'NR==1{print \$2}'" \
 	"apt_install ripgrep"
 ensure "fd"          fdfind      "fdfind --version | awk '{print \$2}'" \
 	"apt_install fd-find"
+ensure "ShellCheck"  shellcheck  "shellcheck --version | awk '/^version:/{print \$2}'" \
+	"apt_install shellcheck"
 ensure "Neovim"      nvim        "nvim --version | awk 'NR==1{print \$2}'" \
 	"curl -fLo /tmp/nvim.deb https://github.com/neovim/neovim-releases/releases/download/stable/nvim-linux-${ARCH}.deb; apt_install /tmp/nvim.deb; rm -f /tmp/nvim.deb"
 ensure "Claude Code" claude      "claude --version | awk '{print \$1}'" \
