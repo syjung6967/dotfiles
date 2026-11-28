@@ -5,19 +5,59 @@
       "autoCompactWindow": 400000
     }
   },
+  "autoUpdatesChannel": "stable",
   "permissions": {
-    "allow": [
-      "Edit(./**)"
-    ],
+    "disableBypassPermissionsMode": "disable",
     "deny": [
+      "Read(//**/.env)",
+      "Read(//**/.env.*)",
+      "Read(//**/*.pem)",
       "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.config/gh/**)",
+      "Read(~/.git-credentials)",
+      "Read(~/.netrc)",
+      "Read(~/.npmrc)",
+      "Read(~/.kube/**)",
+      "Read(~/.docker/config.json)",
       "Read(~/.gnupg/**)",
-      "Read(**/.env)",
-      "Read(**/.env.*)"
+      "Read(~/.claude/.credentials.json)",
+      "Read(//**/*.key)",
+      "Read(//**/*.p12)",
+      "Read(//**/*.pfx)",
+      "Read(//**/id_rsa*)",
+      "Read(//**/id_ed25519*)",
+      "Read(//**/id_ecdsa*)",
+      "Read(~/.config/gcloud/**)",
+      "Read(~/.azure/**)",
+      "Read(~/.pypirc)",
+      "Read(~/.cargo/credentials*)",
+      "Read(~/.bash_history)",
+      "Read(~/.zsh_history)",
+      "Read(~/.local/share/fish/fish_history)",
+      "Read(//mnt/**)"
+    ],
+    "ask": [
+      "WebFetch"
     ]
   },
+  "env": {
+    "DISABLE_TELEMETRY": "1",
+    "DISABLE_ERROR_REPORTING": "1"
+  },
   "sandbox": {
-    "enabled": true
+    "enabled": true,
+    "allowUnsandboxedCommands": false,
+    "filesystem": { "denyRead": [
+      "~/.ssh", "~/.aws", "~/.gnupg", "~/.config/gh", "~/.kube",
+      "~/.git-credentials", "~/.netrc", "~/.npmrc", "~/.docker/config.json",
+      "~/.claude/.credentials.json", "~/.config/gcloud", "~/.azure",
+      "~/.pypirc", "~/.cargo/credentials", "~/.cargo/credentials.toml",
+      "**/.env", "**/.env.*", "**/*.pem", "**/*.key", "**/*.p12", "**/*.pfx",
+      "**/id_rsa*", "**/id_ed25519*", "**/id_ecdsa*",
+      "~/.bash_history", "~/.zsh_history", "~/.local/share/fish/fish_history",
+      "/mnt"
+    ] }
   },
   "hooks": {
     "PreToolUse": [
@@ -26,7 +66,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "jq -c '{ts: (now | todate), event: .hook_event_name, session: .session_id, cwd: .cwd, cmd: .tool_input.command}' >> ~/.claude/bash-audit.jsonl"
+            "command": "umask 077; jq -c '{ts: (now | todate), event: .hook_event_name, session: .session_id, cwd: .cwd, cmd: .tool_input.command}' >> ~/.claude/bash-audit.jsonl"
           }
         ]
       }
@@ -37,7 +77,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "jq -c '{ts: (now | todate), event: .hook_event_name, session: .session_id, cwd: .cwd, cmd: .tool_input.command, interrupted: (.tool_response.interrupted // null)}' >> ~/.claude/bash-audit.jsonl"
+            "command": "umask 077; jq -c '{ts: (now | todate), event: .hook_event_name, session: .session_id, cwd: .cwd, cmd: .tool_input.command, interrupted: (.tool_response.interrupted // null)}' >> ~/.claude/bash-audit.jsonl"
           }
         ]
       }

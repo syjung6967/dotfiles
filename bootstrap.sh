@@ -32,6 +32,8 @@ ensure "ripgrep"     rg          "rg --version | awk 'NR==1{print \$2}'" \
 	"apt_install ripgrep"
 ensure "fd"          fdfind      "fdfind --version | awk '{print \$2}'" \
 	"apt_install fd-find"
+ensure "gdu"         gdu         "gdu --version | awk '/^Version:/{print \$2}'" \
+	"apt_install gdu"
 ensure "ShellCheck"  shellcheck  "shellcheck --version | awk '/^version:/{print \$2}'" \
 	"apt_install shellcheck"
 ensure "Neovim"      nvim        "nvim --version | awk 'NR==1{print \$2}'" \
