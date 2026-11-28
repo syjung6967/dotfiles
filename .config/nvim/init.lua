@@ -120,6 +120,8 @@ vim.opt.statusline:append(" %{&expandtab?'SPC':'TAB'}-%{&tabstop}")
 vim.opt.statusline:append(" %y")
 vim.opt.statusline:append(" [%{&fileencoding},%{&fileformat},%{&eol?'eol':'noeol'}]")
 
+vim.diagnostic.config({ virtual_lines = { current_line = true } })
+
 
 
 -- Install plugins by using built-in plugin manager.
@@ -183,7 +185,7 @@ vim.keymap.set('n', '<leader>fh', builtin.help_tags, { desc = 'Telescope help ta
 require('lint').linters_by_ft = {
   sh = { 'shellcheck' },
 }
-vim.api.nvim_create_autocmd({ 'BufWritePost' }, {
+vim.api.nvim_create_autocmd({ 'BufEnter', 'BufWritePost' }, {
   callback = function()
     require('lint').try_lint()
   end,
