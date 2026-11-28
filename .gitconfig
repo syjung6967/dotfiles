@@ -10,7 +10,6 @@
 	defaultBranch = main
 [core]
 	editor = nvim
-	pager = delta
 [credential]
 	# Credential setup for HTTP(S)-based remotes.
 	#
@@ -36,18 +35,6 @@
 [merge]
 	tool = nvimdiff
 	conflictStyle = zdiff3
-[interactive]
-	diffFilter = delta --color-only
-
-#
-# Delta pager
-#
-# See https://dandavison.github.io/delta/
-#
-[delta]
-	line-numbers = true
-	navigate = true
-	#side-by-side = true
 
 #
 # Use SSH signature
@@ -77,8 +64,8 @@
 	amend = commit --amend --no-edit
 	ci = commit --edit
 	co = checkout
-	d = diff --patch-with-stat
-	l = log --graph --date-order --date=relative --format='%C(auto)%h %s — %ad %an %d'
+	d = diff --color-words --patch-with-stat
+	l = log --graph --date-order --date=relative --format='%C(auto)%h %s — %cd %an %d'
 	s = status -s -b
 	sw = switch
 
