@@ -1,0 +1,46 @@
+{
+  "theme": "auto",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "autoCompactWindow": 400000
+    }
+  },
+  "permissions": {
+    "allow": [
+      "Edit(./**)"
+    ],
+    "deny": [
+      "Read(~/.ssh/**)",
+      "Read(~/.gnupg/**)",
+      "Read(**/.env)",
+      "Read(**/.env.*)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -c '{ts: (now | todate), event: .hook_event_name, session: .session_id, cwd: .cwd, cmd: .tool_input.command}' >> ~/.claude/bash-audit.jsonl"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -c '{ts: (now | todate), event: .hook_event_name, session: .session_id, cwd: .cwd, cmd: .tool_input.command, interrupted: (.tool_response.interrupted // null)}' >> ~/.claude/bash-audit.jsonl"
+          }
+        ]
+      }
+    ]
+  }
+}
