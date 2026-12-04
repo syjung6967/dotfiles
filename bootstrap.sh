@@ -21,12 +21,14 @@ ensure() {
 	fi
 	local ver; ver=$(eval "$3")
 	echo "==> $1 $status ($ver)"
-	summary+=("$(printf '%-12s %-18s %s' "$1" "$status" "$ver")")
+	summary+=("$(printf '%-14s %-18s %s' "$1" "$status" "$ver")")
 }
 
 ensure "Git"         git         "git --version | awk '{print \$3}'" \
 	"apt_install git"
-ensure "jq"          jq          "jq --version | sed 's/^jq-//'" \
+ensure "diff-highlight" diff-highlight "echo 'n/a (git contrib)'" \
+	"sudo chmod +x /usr/share/doc/git/contrib/diff-highlight/diff-highlight; sudo ln -sf /usr/share/doc/git/contrib/diff-highlight/diff-highlight /usr/local/bin/diff-highlight"
+ensure "jq"         jq          "jq --version | sed 's/^jq-//'" \
 	"apt_install jq"
 ensure "ripgrep"     rg          "rg --version | awk 'NR==1{print \$2}'" \
 	"apt_install ripgrep"

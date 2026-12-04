@@ -125,6 +125,8 @@ vim.diagnostic.config({ virtual_lines = { current_line = true } })
 
 
 -- Install plugins by using built-in plugin manager.
+--
+-- Update plugins manually by executing :lua vim.pack.update() and :w.
 -- Remove plugins by executing :lua vim.pack.del({...}).
 --
 -- Plugin list:
@@ -151,7 +153,8 @@ vim.pack.add({
   'https://github.com/nvim-telescope/telescope.nvim',
 
   -- AI coding assistant
-  'https://github.com/github/copilot.vim',
+  --'https://github.com/github/copilot.vim',
+  --'https://github.com/ggml-org/llama.vim',
 
   -- AI coding agent
   'https://github.com/coder/claudecode.nvim',
@@ -213,28 +216,26 @@ vim.api.nvim_create_autocmd("LspAttach", {
 })
 
 --
--- --- Github Copilot ----------------------------------------------------------
---
--- Default key bindings:
--- <M-]> " <Plug>(copilot-next)
--- <M-[> " <Plug>(copilot-previous)
--- <M-Bslash> " <Plug>(copilot-suggest)
--- <M-Right> " <Plug>(copilot-accept-word)
--- <M-C-Right> " <Plug>(copilot-accept-line)
-
--- Remap the default key binding <Tab> to <C-J>.
--- <Tab> is more used for indentation than completion.
--- <C-J> is rarely used for line feed.
-vim.keymap.set('i', '<C-J>', 'copilot#Accept("\\<CR>")', {
-  expr = true,
-  replace_keycodes = false
-})
-vim.g.copilot_no_tab_map = true
-
---
 -- --- Hint mode ---------------------------------------------------------------
 --
 
 -- Move to word.
 vim.keymap.set({ 'n', 'x', 'o' }, '<Leader>w', '<Plug>(easymotion-bd-w)', { remap = true })
 vim.keymap.set('n', '<Leader>W', '<Plug>(easymotion-overwin-w)', { remap = true })
+
+--
+-- --- AI coding assistant -----------------------------------------------------
+--
+
+--vim.g.llama_config = {
+--  -- llama-server router mode (multiple models)
+--  endpoint_fim  = 'http://127.0.0.1:9931/infill',
+--  --endpoint_inst = 'http://127.0.0.1:9931/v1/chat/completions',
+--  model_fim     = 'ggml-org/Qwen2.5-Coder-1.5B-Q8_0-GGUF:Q8_0',
+--  --model_fim     = 'ggml-org/Qwen3-Coder-30B-A3B-Instruct-Q8_0-GGUF:Q8_0',
+--  --model_inst    = 'ggml-org/Qwen3-Coder-30B-A3B-Instruct-Q8_0-GGUF:Q8_0',
+--
+--  -- Keep <Tab> for indentation.
+--  keymap_fim_accept_full = '<C-J>',
+--  keymap_fim_accept_line = '<C-L>',
+--}

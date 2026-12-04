@@ -1,14 +1,17 @@
 {
-  "theme": "auto",
-  "modelSettings": {
-    "claude-opus-5-5": {
-      "autoCompactWindow": 400000
-    }
+  "env": {
+    "CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY": "1",
+    "DISABLE_ERROR_REPORTING": "1"
   },
-  "autoUpdatesChannel": "stable",
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
   "permissions": {
-    "disableBypassPermissionsMode": "disable",
     "deny": [
+      "EnterWorktree",
+      "Agent(isolation:worktree)",
       "Read(//**/.env)",
       "Read(//**/.env.*)",
       "Read(//**/*.pem)",
@@ -39,14 +42,8 @@
     ],
     "ask": [
       "WebFetch"
-    ]
-  },
-  "env": {
-    "DISABLE_ERROR_REPORTING": "1"
-  },
-  "sandbox": {
-    "enabled": true,
-    "allowUnsandboxedCommands": false
+    ],
+    "disableBypassPermissionsMode": "disable"
   },
   "hooks": {
     "PreToolUse": [
@@ -71,5 +68,21 @@
         ]
       }
     ]
-  }
+  },
+  "worktree": {
+    "bgIsolation": "none"
+  },
+  "sandbox": {
+    "enabled": true,
+    "allowUnsandboxedCommands": false
+  },
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "autoCompactWindow": 400000
+    }
+  },
+  "autoUpdatesChannel": "stable",
+  "theme": "auto",
+  "autoCompactEnabled": true,
+  "blockWritesOutsideWorkingDirectories": true
 }

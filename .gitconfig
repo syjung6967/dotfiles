@@ -35,6 +35,12 @@
 [merge]
 	tool = nvimdiff
 	conflictStyle = zdiff3
+[pager]
+	diff = diff-highlight | less
+	show = diff-highlight | less
+	log = diff-highlight | less
+[interactive]
+	diffFilter = diff-highlight
 
 #
 # Use SSH signature
@@ -64,7 +70,7 @@
 	amend = commit --amend --no-edit
 	ci = commit --edit
 	co = checkout
-	d = diff --color-words --patch-with-stat
+	d = diff --patch-with-stat
 	l = log --graph --date-order --date=relative --format='%C(auto)%h %s — %cd %an %d'
 	s = status -s -b
 	sw = switch
