@@ -15,6 +15,10 @@
 -- - Review tool: Diffview
 --   Use vim's diff mode by running external merge tool (e.g., `git mergetool`).
 
+-- vim.o and vim.opt are different (vim.opt is not an alias)
+-- vim.o   : raw value (like :set), reads return the value
+-- vim.opt : option object, accepts tables and :append(), reads need :get()
+
 -- Preserve eol setting for each file.
 --
 -- Editors have different setting for eol character ('\n')
@@ -22,10 +26,10 @@
 -- Do not check this annoying POSIX conformance.
 --
 -- See also: https://thoughtbot.com/blog/no-newline-at-end-of-file
-vim.opt.fixendofline = false
+vim.o.fixendofline = false
 
 -- Enable undo history.
-vim.opt.undofile = true
+vim.o.undofile = true
 
 -- Restore all cursor positions in previous editing session.
 --   See restore-cursor from usr_05.txt.
@@ -49,63 +53,60 @@ vim.keymap.set("v", "<C-C>", '"+y', { silent = true })
 -- macOS and Windows work out of the box.
 -- Linux requires external tools (e.g., xclip/xsel for X11, or wl-clipboard for Wayland).
 -- See g:clipboard from provider.txt.
-vim.opt.clipboard = "unnamed"
+vim.o.clipboard = "unnamed"
 
 -- Do not influence to words typed before entering insert mode.
-vim.opt.backspace = ""
+vim.o.backspace = ""
 
 -- Set indentation style.
--- Set to 0 to use the same value as &tabstop.
-vim.opt.shiftwidth = 0
+vim.o.shiftwidth = 0 -- same value as &tabstop
+vim.o.tabstop = 4
+vim.o.expandtab = true -- toggle with :set et!
 
 -- Automatically change the current working directory to the directory of the current file.
 -- Note: When this option is on, some plugins may not work.
---vim.opt.autochdir = true
+--vim.o.autochdir = true
 
-
-
-
--- Load color scheme.
+-- Load high contrast color scheme.
 --   Screenshots: https://github.com/vim/colorschemes/wiki/Remake-sampler-%E2%80%94-256-colors
 --vim.cmd.colorscheme('sorbet')
 vim.cmd.colorscheme('murphy')
 
 -- Set line numbers.
-vim.opt.number = true
-vim.opt.relativenumber = true
-vim.opt.numberwidth = 6
+vim.o.number = true
+vim.o.relativenumber = true
+vim.o.numberwidth = 6
 
 -- Set the sign column to automatically adjust its width based on the number of signs.
-vim.opt.signcolumn = "auto:2-9"
+vim.o.signcolumn = "auto:2-9"
 
 -- Draw the fold column.
-vim.opt.foldcolumn = "auto"
+vim.o.foldcolumn = "auto"
 
 -- Enable updating the terminal title with the current file name.
-vim.opt.title = true
+vim.o.title = true
 
 -- Always show tab.
 --   <n>gt: go to <n>-th tab.
 --   g<Tab>: go to last accessed tab.
 --   :tabs: List the tab pages and the windows they contain.
-vim.opt.showtabline = 2
+vim.o.showtabline = 2
 
 -- Enable highlighting cursor line and screen column.
-vim.opt.cursorline = true
-vim.opt.cursorcolumn = true
-vim.opt.cursorlineopt = "both"
+vim.o.cursorline = true
+vim.o.cursorcolumn = true
 
 -- The cursor line will always be in the middle of the window.
-vim.opt.scrolloff = 999
+vim.o.scrolloff = 999
 
 -- Enable List mode to show whitespaces.
-vim.opt.list = true
+vim.o.list = true
 
 -- Set threshold for reporting number of lines changed.
-vim.opt.report = 0
+vim.o.report = 0
 
 -- Set the time of inactivity before triggering the CursorHold event.
-vim.opt.updatetime = 300
+vim.o.updatetime = 300
 
 vim.api.nvim_create_autocmd('BufEnter', {
   callback = function(ev)
@@ -115,11 +116,18 @@ vim.api.nvim_create_autocmd('BufEnter', {
   end,
 })
 
-vim.opt.statusline:prepend('(%{exists("b:git_head")?b:git_head:""}) ')
-vim.opt.statusline:append(" %{&expandtab?'SPC':'TAB'}-%{&tabstop}")
-vim.opt.statusline:append(" %y")
-vim.opt.statusline:append(" [%{&fileencoding},%{&fileformat},%{&eol?'eol':'noeol'}]")
+-- Status line example:
+--   (refs/heads/main) .config/nvim/init.lua [+]        12,5           Top/310 SPC-2 [lua] [utf-8,unix,eol]
+vim.o.statusline = '(%{exists("b:git_head")?b:git_head:""}) '
+  .. vim.o.statusline
+  .. "/%L"
+  .. " %{&expandtab?'SPC':'TAB'}"
+  .. "-%{&tabstop}"
+  .. " %y"
+  .. " [%{&fileencoding},%{&fileformat},%{&eol?'eol':'noeol'}]"
 
+-- Show diagnostics (LSP/linter messages) as virtual lines below the code,
+-- but only for the line under the cursor to keep the buffer uncluttered.
 vim.diagnostic.config({ virtual_lines = { current_line = true } })
 
 
@@ -152,19 +160,38 @@ vim.pack.add({
   'https://github.com/nvim-lua/plenary.nvim',
   'https://github.com/nvim-telescope/telescope.nvim',
 
-  -- AI coding assistant
-  --'https://github.com/github/copilot.vim',
-  --'https://github.com/ggml-org/llama.vim',
-
   -- AI coding agent
   'https://github.com/coder/claudecode.nvim',
 })
-vim.pack.update(nil, { offline = true, target = 'lockfile', force = true })
+
+--
+-- --- AI coding agent ---------------------------------------------------------
+--
+-- Switching window focus:
+--   nvim <-> claude: <C-w> <C-w>
+--   claude -> claude (terminal mode): any key that enters insert mode, such as a or i
+--   claude (terminal mode) -> claude: <C-\> <C-n>
 
 require("claudecode").setup({
   -- Top-level aliases are supported and forwarded to terminal config
   git_repo_cwd = true,
 })
+
+vim.keymap.set("n", "<leader>ac", "<cmd>ClaudeCode --continue<cr>", { desc = "Continue Claude" })
+vim.keymap.set("n", "<leader>ar", "<cmd>ClaudeCode --resume<cr>", { desc = "Resume Claude" })
+vim.keymap.set("x", "<leader>ak", function()
+  local s, e = vim.fn.line("v"), vim.fn.line(".")
+  if s > e then s, e = e, s end
+  local path = vim.fn.expand("%:.")
+
+  vim.cmd("normal! \27") -- Leave visual mode synchronously
+  vim.cmd("silent update") -- Save first so line numbers match what Claude reads from disk
+
+  require("claudecode.terminal").send_to_terminal(
+    ("Comment %s:%d-%d. Do not change code."):format(path, s, e)
+  )
+  vim.cmd("ClaudeCodeFocus") -- Focus claude to interrupt the job at any time
+end, { desc = "Claude: add comments to selection" })
 
 --
 -- --- Telescope ---------------------------------------------------------------
@@ -222,20 +249,3 @@ vim.api.nvim_create_autocmd("LspAttach", {
 -- Move to word.
 vim.keymap.set({ 'n', 'x', 'o' }, '<Leader>w', '<Plug>(easymotion-bd-w)', { remap = true })
 vim.keymap.set('n', '<Leader>W', '<Plug>(easymotion-overwin-w)', { remap = true })
-
---
--- --- AI coding assistant -----------------------------------------------------
---
-
---vim.g.llama_config = {
---  -- llama-server router mode (multiple models)
---  endpoint_fim  = 'http://127.0.0.1:9931/infill',
---  --endpoint_inst = 'http://127.0.0.1:9931/v1/chat/completions',
---  model_fim     = 'ggml-org/Qwen2.5-Coder-1.5B-Q8_0-GGUF:Q8_0',
---  --model_fim     = 'ggml-org/Qwen3-Coder-30B-A3B-Instruct-Q8_0-GGUF:Q8_0',
---  --model_inst    = 'ggml-org/Qwen3-Coder-30B-A3B-Instruct-Q8_0-GGUF:Q8_0',
---
---  -- Keep <Tab> for indentation.
---  keymap_fim_accept_full = '<C-J>',
---  keymap_fim_accept_line = '<C-L>',
---}

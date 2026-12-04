@@ -1,4 +1,4 @@
 .claude/CLAUDE.md
 .claude/settings.json
-.config/nvim
+.config/nvim/init.lua
 .gitconfig
