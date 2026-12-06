@@ -44,7 +44,24 @@
     "ask": [
       "WebFetch"
     ],
-    "disableBypassPermissionsMode": "disable"
+    "disableBypassPermissionsMode": "disable",
+    "blockReadsOutsideWorkingDirectories": true,
+    "blockWritesOutsideWorkingDirectories": true
+  },
+  "skillOverrides": {
+    "built-in-browser": "off",
+    "chrome-browser": "off",
+    "computer-use": "off",
+    "deep-research": "on",
+    "docs": "off",
+    "docx": "off",
+    "google-workspace": "off",
+    "import-memory": "off",
+    "morning": "off",
+    "pdf": "on",
+    "pptx": "off",
+    "skill-creator": "off",
+    "xlsx": "on"
   },
   "hooks": {
     "PreToolUse": [
@@ -84,7 +101,5 @@
   },
   "autoUpdatesChannel": "stable",
   "theme": "auto",
-  "autoCompactEnabled": true,
-  "blockReadsOutsideWorkingDirectories": true,
-  "blockWritesOutsideWorkingDirectories": true
+  "autoCompactEnabled": true
 }

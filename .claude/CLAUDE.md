@@ -21,4 +21,5 @@
 - **Verification:** Run relevant tests, linters, or type-checks after making code changes when available in the project.
 - **Stay Inside the Project:** Never search or read files outside the current project repository (home directory, `/opt`, filesystem-wide `find /`, etc.) without explicit permission. Ask first, naming the exact path. Do not assume external source trees or versions (kernel, SDKs, libraries) match the target; ask which one to use.
 
+@~/.claude/CLAUDE.local.md
 @.claude/CLAUDE.local.md

@@ -1,1 +1,1 @@
-alias claude=claude --settings ~/.claude/settings.local.json
+alias claude='claude --settings ~/.claude/settings.local.json'
