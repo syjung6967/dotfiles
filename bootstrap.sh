@@ -38,7 +38,11 @@ ensure "gdu"         gdu         "gdu --version | awk '/^Version:/{print \$2}'" 
 	"apt_install gdu"
 ensure "ShellCheck"  shellcheck  "shellcheck --version | awk '/^version:/{print \$2}'" \
 	"apt_install shellcheck"
-ensure "Neovim"      nvim        "nvim --version | awk 'NR==1{print \$2}'" \
+ensure "bubblewrap"  bwrap       "bwrap --version | awk '{print \$2}'" \
+	"apt_install bubblewrap"
+ensure "socat"       socat       "socat -V | awk '/^socat version/{print \$3}'" \
+	"apt_install socat"
+ensure "Neovim"     nvim        "nvim --version | awk 'NR==1{print \$2}'" \
 	"curl -fLo /tmp/nvim.deb https://github.com/neovim/neovim-releases/releases/download/stable/nvim-linux-${ARCH}.deb; apt_install /tmp/nvim.deb; rm -f /tmp/nvim.deb"
 ensure "Claude Code" claude      "claude --version | awk '{print \$1}'" \
 	"curl -fSL https://claude.ai/install.sh | bash"
@@ -46,3 +50,11 @@ ensure "Claude Code" claude      "claude --version | awk '{print \$1}'" \
 echo
 echo "==> Summary"
 printf '  %s\n' "${summary[@]}"
+
+echo
+if [ "${BASH_ALIASES_LOADED:-}" = "1" ]; then
+	echo "==> ~/.bash_aliases is loaded (BASH_ALIASES_LOADED=1)"
+else
+	echo "==> WARNING: ~/.bash_aliases is not loaded in the current shell (BASH_ALIASES_LOADED unset)." >&2
+	echo "    Check that ~/.bashrc sources ~/.bash_aliases, then run: source ~/.bashrc && lnk bootstrap" >&2
+fi

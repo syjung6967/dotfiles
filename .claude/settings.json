@@ -92,6 +92,7 @@
   },
   "sandbox": {
     "enabled": true,
+    "failIfUnavailable": true,
     "allowUnsandboxedCommands": false
   },
   "modelSettings": {
