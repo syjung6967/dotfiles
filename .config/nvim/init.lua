@@ -108,17 +108,16 @@ vim.o.report = 0
 -- Set the time of inactivity before triggering the CursorHold event.
 vim.o.updatetime = 300
 
-vim.api.nvim_create_autocmd('BufEnter', {
-  callback = function(ev)
-    local root = vim.fs.root(ev.buf, '.git')
-    local ok, lines = pcall(vim.fn.readfile, root and root .. '/.git/HEAD' or '', '', 1)
-    vim.b[ev.buf].git_head = ok and lines[1]:gsub('^ref: ', '') or 'N/A'
-  end,
-})
+-- Current Git branch, or a short commit hash when HEAD is detached.
+-- Works in worktrees and submodules as well (handled by vim-fugitive).
+function _G.statusline_git_head()
+  local ok, head = pcall(vim.fn.FugitiveHead, 7)
+  return (ok and head ~= '') and head or 'N/A'
+end
 
 -- Status line example:
---   (refs/heads/main) .config/nvim/init.lua [+]        12,5           Top/310 SPC-2 [lua] [utf-8,unix,eol]
-vim.o.statusline = '(%{exists("b:git_head")?b:git_head:""}) '
+--   (main) .config/nvim/init.lua [+]        12,5           Top/310 SPC-2 [lua] [utf-8,unix,eol]
+vim.o.statusline = '(%{v:lua.statusline_git_head()}) '
   .. vim.o.statusline
   .. "/%L"
   .. " %{&expandtab?'SPC':'TAB'}"
@@ -134,8 +133,8 @@ vim.diagnostic.config({ virtual_lines = { current_line = true } })
 
 -- Install plugins by using built-in plugin manager.
 --
--- Update plugins manually by executing :lua vim.pack.update() and :w.
--- Remove plugins by executing :lua vim.pack.del({...}).
+-- Update plugins manually by executing :packupdate and :w.
+-- Remove plugins by executing :packdel
 --
 -- Plugin list:
 --   https://github.com/NixOS/nixpkgs/blob/master/pkgs/applications/editors/vim/plugins/vim-plugin-names
@@ -182,14 +181,17 @@ vim.keymap.set("n", "<leader>ar", "<cmd>ClaudeCode --resume<cr>", { desc = "Resu
 vim.keymap.set("x", "<leader>ak", function()
   local s, e = vim.fn.line("v"), vim.fn.line(".")
   if s > e then s, e = e, s end
-  local path = vim.fn.expand("%:.")
+  local path = vim.fn.expand("%:p")
 
   vim.cmd("normal! \27") -- Leave visual mode synchronously
   vim.cmd("silent update") -- Save first so line numbers match what Claude reads from disk
 
-  require("claudecode.terminal").send_to_terminal(
+  local sent = require("claudecode.terminal").send_to_terminal(
     ("Comment %s:%d-%d. Do not change code."):format(path, s, e)
   )
+  if not sent then
+    return -- The plugin already warned
+  end
   vim.cmd("ClaudeCodeFocus") -- Focus claude to interrupt the job at any time
 end, { desc = "Claude: add comments to selection" })
 
@@ -199,9 +201,9 @@ end, { desc = "Claude: add comments to selection" })
 
 local builtin = require('telescope.builtin')
 vim.keymap.set('n', 'gd', builtin.lsp_definitions)
-vim.keymap.set('n', 'gr', builtin.lsp_references)
-vim.keymap.set('n', 'gi', builtin.lsp_implementations)
-vim.keymap.set('n', 'gy', builtin.lsp_type_definitions)
+vim.keymap.set('n', 'grr', builtin.lsp_references)
+vim.keymap.set('n', 'gri', builtin.lsp_implementations)
+vim.keymap.set('n', 'grt', builtin.lsp_type_definitions)
 vim.keymap.set('n', '<leader>ff', builtin.find_files, { desc = 'Telescope find files' })
 vim.keymap.set('n', '<leader>fg', builtin.live_grep, { desc = 'Telescope live grep' })
 vim.keymap.set('n', '<leader>fb', builtin.buffers, { desc = 'Telescope buffers' })
@@ -215,31 +217,16 @@ vim.keymap.set('n', '<leader>fh', builtin.help_tags, { desc = 'Telescope help ta
 require('lint').linters_by_ft = {
   sh = { 'shellcheck' },
 }
-vim.api.nvim_create_autocmd({ 'BufEnter', 'BufWritePost' }, {
+vim.api.nvim_create_autocmd({ 'FileType', 'BufWritePost' }, {
   callback = function()
     require('lint').try_lint()
   end,
 })
 
---vim.lsp.config('clangd', {
---...
---})
-
 vim.lsp.enable({
   'lua_ls',
   'clangd',
   'rust_analyzer',
-})
-
-vim.api.nvim_create_autocmd("LspAttach", {
-  callback = function(args)
-    local client = vim.lsp.get_client_by_id(args.data.client_id)
-    local opts = { buffer = args.buf }
-
-    vim.keymap.set("n", "K", vim.lsp.buf.hover, opts)
-    vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, opts)
-    vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, opts)
-  end,
 })
 
 --
