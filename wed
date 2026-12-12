@@ -1,0 +1,176 @@
+#!/bin/sh
+# wed: git + symlink dotfiles manager
+# Portable POSIX sh: works regardless of CPU architecture (x86_64, aarch64, ...)
+# and OS (Linux, macOS, BSD, ...). Avoid GNU-only or platform-specific features.
+set -eu
+
+WORK="$HOME/.dotfiles"
+LIST="$WORK/.lnk"        # list of files to link (paths relative to $HOME, one per line)
+BOOTSTRAP="bootstrap.sh"
+
+g() { git -C "$WORK" -c core.quotePath=false "$@"; }
+die() { echo "wed: $*" >&2; exit 1; }
+warn() { echo "wed: $*" >&2; }
+abspath() { echo "$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"; }
+
+# Path of this script itself, so it is never moved into the repo or put in .lnk
+SELF=$(abspath "$0")
+
+# Validate relative path syntax: reject absolute paths, trailing slashes, newlines, tabs,
+# and empty / . / .. components.
+valid_rel() {
+  case "$1" in
+  "" | /* | */) return 1 ;;
+  *"
+"* | *"	"*) return 1 ;;
+  esac
+  rest=$1
+  while :; do
+    part=${rest%%/*}
+    case "$part" in "" | . | ..) return 1 ;; esac
+    [ "$part" = "$rest" ] && return 0
+    rest=${rest#*/}
+  done
+}
+
+# Allow only if the exact path is in the git index as a regular file (100644/100755)
+# -> rejects directories, in-repo symlinks (120000), and submodules (160000)
+is_tracked_file() {
+  info=$(g ls-files -s -- ":(literal)$1") || return 1
+  case "$info" in *"
+"*) return 1 ;; esac
+  [ "${info#*	}" = "$1" ] || return 1
+  case "${info%% *}" in 100644 | 100755) ;; *) return 1 ;; esac
+  [ -f "$WORK/$1" ] && [ ! -L "$WORK/$1" ]
+}
+
+list_add() {
+  touch "$LIST"
+  grep -qxF -- "$1" "$LIST" || echo "$1" >>"$LIST"
+}
+
+list_del() {
+  [ -f "$LIST" ] || return 0
+  grep -vxF -- "$1" "$LIST" >"$LIST.tmp" || :
+  mv "$LIST.tmp" "$LIST"
+}
+
+link_all() {
+  [ -f "$LIST" ] || { echo "no .lnk, nothing to link"; return 0; }
+  while IFS= read -r rel || [ -n "$rel" ]; do
+    case "$rel" in "" | "#"*) continue ;; esac
+    if ! valid_rel "$rel"; then
+      warn "reject (bad path): $rel"; continue
+    fi
+    if ! is_tracked_file "$rel"; then
+      warn "reject (not a tracked regular file): $rel"; continue
+    fi
+    dst="$HOME/$rel"
+    mkdir -p "$(dirname "$dst")"
+    # If the parent resolves into the repo (e.g. a legacy directory link), we would overwrite the file itself
+    parent=$(cd "$(dirname "$dst")" && pwd -P)
+    case "$parent/" in
+    "$(cd "$WORK" && pwd -P)/"*)
+      warn "reject (parent resolves into repo): $rel"; continue ;;
+    esac
+    if [ -L "$dst" ]; then
+      [ "$(readlink "$dst")" = "$WORK/$rel" ] && continue
+    elif [ -d "$dst" ]; then
+      warn "skip (directory exists): $dst"; continue
+    elif [ -e "$dst" ]; then
+      [ -e "$dst.bak" ] && { warn "skip ($dst.bak exists)"; continue; }
+      mv "$dst" "$dst.bak"
+      echo "backup: $dst.bak"
+    fi
+    ln -sfn "$WORK/$rel" "$dst"
+    echo "link: $rel"
+  done <"$LIST"
+}
+
+run_bootstrap() {
+  if [ ! -f "$WORK/$BOOTSTRAP" ]; then
+    echo "no $BOOTSTRAP, skipping"
+    return 0
+  fi
+  echo "running $BOOTSTRAP"
+  "$WORK/$BOOTSTRAP"
+}
+
+main() {
+  case "${1:-}" in
+  add)
+    shift
+    [ $# -gt 0 ] || die "usage: wed add <file...>"
+    for f in "$@"; do
+      abs=$(abspath "$f")
+      case "$abs" in
+      "$WORK/.git" | "$WORK/.git/"*) die "$abs: inside git dir" ;;
+      "$WORK/"*)
+        # Files already inside the repo are never moved, linked, or added to .lnk
+        echo "skip (inside repo): $abs"
+        continue
+        ;;
+      "$HOME/"*) ;;
+      *) die "$abs: not under \$HOME" ;;
+      esac
+      if [ "$abs" = "$SELF" ]; then
+        echo "skip (wed itself): $abs"
+        continue
+      fi
+      if [ -L "$abs" ]; then
+        echo "skip (already link): $abs"
+        continue
+      fi
+      [ -e "$abs" ] || die "$abs: not found"
+      [ -d "$abs" ] && die "$abs: directories not allowed, add files individually"
+      [ -f "$abs" ] || die "$abs: not a regular file"
+      rel=${abs#"$HOME/"}
+      valid_rel "$rel" || die "$abs: unsupported path"
+      mkdir -p "$WORK/$(dirname "$rel")"
+      mv "$abs" "$WORK/$rel"
+      ln -s "$WORK/$rel" "$abs"
+      list_add "$rel"
+      g add -- "$rel" .lnk
+      echo "tracked: $abs"
+    done
+    ;;
+  rm)
+    shift
+    [ $# -gt 0 ] || die "usage: wed rm <file...>"
+    for f in "$@"; do
+      abs=$(abspath "$f")
+      rel=${abs#"$HOME/"}
+      [ -L "$abs" ] && [ "$(readlink "$abs")" = "$WORK/$rel" ] ||
+        die "$abs: not managed by wed"
+      rm "$abs"
+      mv "$WORK/$rel" "$abs"
+      g rm -q --cached -- "$rel"
+      list_del "$rel"
+      g add .lnk
+      echo "untracked: $abs"
+    done
+    ;;
+  list)
+    [ -f "$LIST" ] && grep -v -e '^#' -e '^$' "$LIST" || :
+    ;;
+  pull)
+    shift
+    g pull "$@"
+    link_all
+    ;;
+  link)
+    link_all
+    ;;
+  bootstrap)
+    run_bootstrap
+    ;;
+  "")
+    die "usage: wed {add|rm|list|pull|link|bootstrap|<git command>}"
+    ;;
+  *)
+    g "$@"
+    ;;
+  esac
+}
+
+main "$@"
