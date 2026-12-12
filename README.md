@@ -9,7 +9,7 @@ Works on any POSIX system (Linux, macOS, BSD, ...) and CPU architecture.
 ```
 ~/.dotfiles/
 ├── wed                  # the manager itself
-├── bootstrap.sh         # optional setup script, run after clone
+├── bootstrap.sh         # optional executable setup script, run by `wed bootstrap`
 ├── .lnk                 # files to link (paths relative to $HOME, one per line)
 ├── .gitconfig           # -> ~/.gitconfig
 └── .config/nvim/
@@ -63,14 +63,13 @@ wed pull        # later: pull & restore symlinks
 | --- | --- |
 | `add <files>` | Track files (move to repo + symlink + add to `.lnk`) |
 | `rm <files>` | Untrack and restore the original file |
-| `list` | Show files in `.lnk` |
 | `pull [git args]` | `git pull`, then restore symlinks |
 | `link` | Restore symlinks from `.lnk` |
-| `bootstrap` | Run `bootstrap.sh` manually |
-| `<git command>` | Anything else runs as `git -C ~/.dotfiles ...` (e.g. `wed status`, `wed commit`, `wed push`) |
+| `bootstrap` | Run `bootstrap.sh` |
+| `<git command>` | Anything else runs as `git ...` inside `~/.dotfiles` (e.g. `wed status`, `wed commit`, `wed push`) |
 
 **Notes:**
 
-- `add` accepts regular files under `$HOME` only. Directories, existing symlinks, files inside the repo, and `wed` itself are skipped or rejected.
-- Linking only accepts `.lnk` entries that are tracked regular files in the repo.
+- `add` accepts regular files under `$HOME` only. Directories, existing symlinks, and files inside the repo are skipped or rejected.
+- Linking skips `.lnk` entries that are not files tracked by git.
 - When linking, an existing real file at the target is renamed to `<path>.bak`. If `<path>.bak` already exists, or the target is a directory, it is skipped.
