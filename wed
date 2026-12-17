@@ -4,62 +4,30 @@
 # and OS (Linux, macOS, BSD, ...). Avoid GNU-only or platform-specific features.
 set -eu
 
+# WORK: git repo that holds the real files
+# LIST: list of files to link (paths relative to $HOME, one per line)
 WORK="$HOME/.dotfiles"
-LIST="$WORK/.lnk"        # list of files to link (paths relative to $HOME, one per line)
-BOOTSTRAP="bootstrap.sh"
+LIST="$WORK/.lnk"
 
 g() { (cd "$WORK" && git "$@"); }
 die() { echo "wed: $*" >&2; exit 1; }
 warn() { echo "wed: $*" >&2; }
-abspath() { echo "$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"; }
+abspath() { (cd "$(dirname "$1")" && echo "$PWD/$(basename "$1")"); }
 is_tracked() { [ -f "$WORK/$1" ] && [ -n "$(g ls-files -- "$1")" ]; }
 
-list_add() {
-  touch "$LIST"
-  grep -qxF -- "$1" "$LIST" || echo "$1" >>"$LIST"
-}
-
-list_del() {
-  [ -f "$LIST" ] || return 0
-  grep -vxF -- "$1" "$LIST" >"$LIST.tmp" || :
-  mv "$LIST.tmp" "$LIST"
-}
-
 link_all() {
-  [ -f "$LIST" ] || { echo "no .lnk, nothing to link"; return 0; }
-  work_real=$(cd "$WORK" && pwd -P)
+  [ -f "$LIST" ] || { warn "no .lnk, nothing to link"; return 0; }
   while IFS= read -r rel || [ -n "$rel" ]; do
-    # Never replace a real file in $HOME with a dangling link
-    is_tracked "$rel" || { warn "skip (not a tracked file): $rel"; continue; }
     dst="$HOME/$rel"
-    dir=${dst%/*}
-    mkdir -p "$dir"
-    # If the parent resolves into the repo (e.g. a legacy directory link), we would overwrite the file itself
-    parent=$(cd "$dir" && pwd -P)
-    case "$parent/" in
-    "$work_real/"*)
-      warn "skip (parent resolves into repo): $rel"; continue ;;
-    esac
-    # -d follows symlinks, so a link to a directory is skipped too (ln -sf would link inside it)
-    if [ -d "$dst" ]; then
-      warn "skip (directory exists): $dst"; continue
-    elif [ -e "$dst" ] && [ ! -L "$dst" ]; then
-      [ -e "$dst.bak" ] && { warn "skip ($dst.bak exists)"; continue; }
-      mv "$dst" "$dst.bak"
-      echo "backup: $dst.bak"
-    fi
-    ln -sf "$WORK/$rel" "$dst"
-    echo "link: $rel"
+    is_tracked "$rel" || { warn "$rel: not tracked, skipping"; continue; }
+    # Replace symlinks only, never a real file or directory
+    [ -L "$dst" ] && rm "$dst"
+    [ -e "$dst" ] && { warn "$dst: already exists; move it away and rerun 'wed link'"; continue; }
+    # Link to the file in the repo, creating parent directories if needed
+    mkdir -p "$(dirname "$dst")"
+    ln -s "$WORK/$rel" "$dst"
+    echo "$dst: linked"
   done <"$LIST"
-}
-
-run_bootstrap() {
-  if [ ! -f "$WORK/$BOOTSTRAP" ]; then
-    echo "no $BOOTSTRAP, skipping"
-    return 0
-  fi
-  echo "running $BOOTSTRAP"
-  "$WORK/$BOOTSTRAP"
 }
 
 case "${1:-}" in
@@ -68,30 +36,21 @@ add)
   [ $# -gt 0 ] || die "usage: wed add <file...>"
   for f in "$@"; do
     abs=$(abspath "$f")
-    case "$abs" in
-    "$WORK/.git" | "$WORK/.git/"*) die "$abs: inside git dir" ;;
-    "$WORK/"*)
-      # Files already inside the repo are never moved, linked, or added to .lnk
-      echo "skip (inside repo): $abs"
-      continue
-      ;;
-    "$HOME/"*) ;;
-    *) die "$abs: not under \$HOME" ;;
-    esac
-    if [ -L "$abs" ]; then
-      echo "skip (already link): $abs"
-      continue
-    fi
-    [ -e "$abs" ] || die "$abs: not found"
-    [ -d "$abs" ] && die "$abs: directories not allowed, add files individually"
-    [ -f "$abs" ] || die "$abs: not a regular file"
     rel=${abs#"$HOME/"}
+    [ "$rel" = "$abs" ] && die "$abs: not under \$HOME"
+    [ -d "$abs" ] && die "$abs: directories not allowed, add files individually"
+    [ -f "$abs" ] || die "$abs: not found or not a regular file"
+    [ -L "$abs" ] && { warn "$abs: already a link, skipping"; continue; }
+    [ "${abs#"$WORK/"}" = "$abs" ] || { warn "$abs: inside repo, skipping"; continue; }
+    # Move into the repo and leave a symlink in its place
     mkdir -p "$WORK/$(dirname "$rel")"
     mv "$abs" "$WORK/$rel"
     ln -s "$WORK/$rel" "$abs"
-    list_add "$rel"
-    g add -- "$rel" .lnk
-    echo "tracked: $abs"
+    # Add to .lnk unless already listed
+    touch "$LIST"
+    grep -qxF -- "$rel" "$LIST" || echo "$rel" >>"$LIST"
+    g add -A -- "$rel" "$LIST"
+    echo "$abs: tracked"
   done
   ;;
 rm)
@@ -103,12 +62,14 @@ rm)
     if ! [ -L "$abs" ] || ! grep -qxF -- "$rel" "$LIST" || ! is_tracked "$rel"; then
       die "$abs: not managed by wed"
     fi
+    # Replace the symlink with the real file from the repo
     rm "$abs"
     mv "$WORK/$rel" "$abs"
-    g rm --cached -- "$rel" >/dev/null
-    list_del "$rel"
-    g add .lnk
-    echo "untracked: $abs"
+    # Remove from .lnk (grep exits 1 when no lines remain)
+    grep -vxF -- "$rel" "$LIST" >"$LIST.tmp" || :
+    mv "$LIST.tmp" "$LIST"
+    g add -A -- "$rel" "$LIST"
+    echo "$abs: untracked"
   done
   ;;
 pull)
@@ -120,7 +81,7 @@ link)
   link_all
   ;;
 bootstrap)
-  run_bootstrap
+  "$WORK/bootstrap.sh"
   ;;
 "")
   die "usage: wed {add|rm|pull|link|bootstrap|<git command>}"

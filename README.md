@@ -72,4 +72,7 @@ wed pull        # later: pull & restore symlinks
 
 - `add` accepts regular files under `$HOME` only. Directories, existing symlinks, and files inside the repo are skipped or rejected.
 - Linking skips `.lnk` entries that are not files tracked by git.
-- When linking, an existing real file at the target is renamed to `<path>.bak`. If `<path>.bak` already exists, or the target is a directory, it is skipped.
+- Linking replaces existing symlinks only. If a real file or directory exists at the target, it is skipped with a warning: move it away and rerun `wed link`.
+- `rm` restores the file only on the machine where it runs.
+  - On other machines, `wed pull` leaves a broken symlink. Delete it with `rm ~/<path>`.
+  - To keep the file there, delete the symlink first, then run `wed show <commit before rm>:<path> > ~/<path>`.
