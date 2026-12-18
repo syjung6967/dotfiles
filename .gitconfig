@@ -29,6 +29,8 @@
 	conflictStyle = zdiff3
 [interactive]
 	diffFilter = perl /usr/share/doc/git/contrib/diff-highlight/diff-highlight
+[stash]
+	showPatch = true
 
 #
 # Redirect SSH port (21) to HTTPS port (443) to detour firewall
@@ -52,6 +54,7 @@
 	d = diff --patch-with-stat
 	l = log --graph --date-order --date=relative --format='%C(auto)%h %s — %cd %an %d'
 	s = status -s -b
+	sh = show --patch-with-stat
 	sw = switch
 
 #
