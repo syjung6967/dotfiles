@@ -1,6 +1,6 @@
 # wed
 
-Minimal Git + symlink dotfiles manager: a single POSIX `sh` script with git as its only dependency.
+A dotfiles manager built on Git and symlinks: a short POSIX `sh` script that keeps the usual Git workflow almost unchanged.
 Moves files from `$HOME` into a Git repo (`~/.dotfiles`) and symlinks them back.
 Works on any POSIX system (Linux, macOS, BSD, ...) and CPU architecture.
 
@@ -69,9 +69,10 @@ wed pull        # later: pull & restore symlinks
 
 **Notes:**
 
-- `add` accepts regular files under `$HOME` only. Directories, existing symlinks, and files inside the repo are rejected, stopping at the first error.
-- Linking skips `.links` entries that are not files in the repo.
-- Linking replaces existing symlinks only. If a real file or directory exists at the target, it is skipped with a warning: move it away and rerun `wed link`.
+- `add` accepts regular files under `$HOME` only.
+  - Directories, existing symlinks, and files inside the repo are rejected.
 - `rm` restores the file only on the machine where it runs.
   - On other machines, `wed pull` leaves a broken symlink. Delete it with `rm ~/<path>`.
   - To keep the file there, delete the symlink first, then run `wed show <commit before rm>:<path> > ~/<path>`.
+- Linking replaces existing symlinks only and skips `.links` entries that are not files in the repo.
+  - If a real file or directory exists at the target, it is skipped with a warning: move it away and rerun `wed link`.

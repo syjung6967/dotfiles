@@ -15,13 +15,13 @@ die() { warn "$@"; exit 1; }
 abspath() { (cd "$(dirname "$1")" && echo "$PWD/$(basename "$1")"); }
 
 link_all() {
-  [ -f "$LIST" ] || { warn "no .links, nothing to link"; return 0; }
+  [ -f "$LIST" ] || { warn "no $LIST, nothing to link"; return 0; }
   while IFS= read -r rel || [ -n "$rel" ]; do
     dst="$HOME/$rel"
-    [ -f "$WORK/$rel" ] || { warn "$rel: not in repo, skipping"; continue; }
+    [ -f "$WORK/$rel" ] || { warn "$dst: not in repo, skipping"; continue; }
     # Replace symlinks only, never a real file or directory
     [ -L "$dst" ] && rm "$dst"
-    [ -e "$dst" ] && { warn "$dst: already exists; move it away and rerun 'wed link'"; continue; }
+    [ -e "$dst" ] && { warn "$dst: already exists, skipping"; continue; }
     # Link to the file in the repo, creating parent directories if needed
     mkdir -p "$(dirname "$dst")"
     ln -s "$WORK/$rel" "$dst"
@@ -37,10 +37,9 @@ add)
   for f in "$@"; do
     abs=$(abspath "$f")
     rel=${abs#"$HOME/"}
-    [ "$rel" = "$abs" ] && die "$abs: not under \$HOME"
-    [ -L "$abs" ] && die "$abs: already a link"
-    [ -f "$abs" ] || die "$abs: not found or not a regular file"
+    [ "$rel" = "$abs" ] && die "$abs: not under $HOME"
     [ "${abs#"$WORK/"}" = "$abs" ] || die "$abs: inside repo"
+    [ -f "$abs" ] && [ ! -L "$abs" ] || die "$abs: not a regular file"
     # Move into the repo and leave a symlink in its place
     mkdir -p "$WORK/$(dirname "$rel")"
     mv "$abs" "$WORK/$rel"
@@ -57,12 +56,11 @@ rm)
   for f in "$@"; do
     abs=$(abspath "$f")
     rel=${abs#"$HOME/"}
-    if ! [ -L "$abs" ] || ! grep -qxF -- "$rel" "$LIST"; then
-      die "$abs: not managed by wed"
-    fi
+    [ -f "$WORK/$rel" ] || die "$abs: not in repo"
+    [ -L "$abs" ] && [ ! -d "$abs" ] || die "$abs: not a symlink to a file"
     # Replace the symlink with the real file from the repo
-    rm "$abs"
     mv "$WORK/$rel" "$abs"
+    (cd "$WORK" && rmdir -p "$(dirname "$rel")" 2>/dev/null) || :
     # Remove from .links (grep exits 1 when no lines remain)
     grep -vxF -- "$rel" "$LIST" >"$LIST.tmp" || :
     mv "$LIST.tmp" "$LIST"
