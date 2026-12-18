@@ -9,8 +9,8 @@ Works on any POSIX system (Linux, macOS, BSD, ...) and CPU architecture.
 ```
 ~/.dotfiles/
 ├── wed                  # the manager itself
-├── bootstrap.sh         # optional executable setup script, run by `wed bootstrap`
-├── .lnk                 # files to link (paths relative to $HOME, one per line)
+├── bootstrap.sh         # optional setup script, run it directly
+├── .links               # files to link (paths relative to $HOME, one per line)
 ├── .gitconfig           # -> ~/.gitconfig
 └── .config/nvim/
     └── init.lua         # -> ~/.config/nvim/init.lua
@@ -52,7 +52,7 @@ git clone <url> ~/.dotfiles
 # set up the wed command (see above)
 
 wed link        # restore symlinks
-wed bootstrap   # optional: run bootstrap.sh
+~/.dotfiles/bootstrap.sh   # optional: install packages
 
 wed pull        # later: pull & restore symlinks
 ```
@@ -61,17 +61,16 @@ wed pull        # later: pull & restore symlinks
 
 | Command | Description |
 | --- | --- |
-| `add <files>` | Track files (move to repo + symlink + add to `.lnk`) |
+| `add <files>` | Track files (move to repo + symlink + add to `.links`) |
 | `rm <files>` | Untrack and restore the original file |
 | `pull [git args]` | `git pull`, then restore symlinks |
-| `link` | Restore symlinks from `.lnk` |
-| `bootstrap` | Run `bootstrap.sh` |
+| `link` | Restore symlinks from `.links` |
 | `<git command>` | Anything else runs as `git ...` inside `~/.dotfiles` (e.g. `wed status`, `wed commit`, `wed push`) |
 
 **Notes:**
 
-- `add` accepts regular files under `$HOME` only. Directories, existing symlinks, and files inside the repo are skipped or rejected.
-- Linking skips `.lnk` entries that are not files tracked by git.
+- `add` accepts regular files under `$HOME` only. Directories, existing symlinks, and files inside the repo are rejected, stopping at the first error.
+- Linking skips `.links` entries that are not files in the repo.
 - Linking replaces existing symlinks only. If a real file or directory exists at the target, it is skipped with a warning: move it away and rerun `wed link`.
 - `rm` restores the file only on the machine where it runs.
   - On other machines, `wed pull` leaves a broken symlink. Delete it with `rm ~/<path>`.

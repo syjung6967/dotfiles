@@ -33,6 +33,16 @@ Git을 직접 다루고 싶지 않다면 dotfiles manager를 사용할 수 있�
 | mise | 언어 런타임 (Node, Python, Go, Rust 등), 부수적으로 일반 유틸리티 |
 | Nix | 빌드 의존성이 복잡한 도구, 일시적인 쉘 환경 |
 
+어떤 명령이 실제로 실행되는지는 셸 내장 명령어인 `type`으로 확인한다.
+alias, 함수, 내장 명령까지 구분해 보여주며 bash에서는 `-a`를 붙이면 `PATH`에 있는 같은 이름의 실행 파일을 우선순위 순으로 모두 보여주므로 중복 설치를 찾을 수 있다.
+
+```console
+$ type -a echo
+echo is a shell builtin
+echo is /usr/bin/echo
+echo is /bin/echo
+```
+
 ### mise
 
 [mise](https://github.com/jdx/mise)는 디렉토리별로 툴 버전을 지정할 수 있는 패키지 관리자다. 다음과 같은 한계가 있다.

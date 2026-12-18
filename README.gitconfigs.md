@@ -21,9 +21,13 @@ See [git-config](https://git-scm.com/docs/git-config#_conditional_includes) for 
 	email = user@example.com
 	signingKey = key::ssh-ed25519 AAAA...
 
-# Or, disable the sign.
+# Sign commits and tags with the SSH key above.
+[gpg]
+	format = ssh
+[gpg "ssh"]
+	allowedSignersFile = ~/.allowed_signers
 [commit]
-	gpgSign = false
+	gpgSign = true
 [tag]
-	gpgSign = false
+	gpgSign = true
 ```

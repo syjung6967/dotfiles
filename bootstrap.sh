@@ -35,18 +35,14 @@ download() {
   return 1
 }
 
-# version <name> <version>
-version() {
-  printf '  %s: %s\n' "$1" "$2"
-}
-
 # Check that PATH includes the local install locations
 for dir in "$HOME/.local/bin" /usr/local/bin; do
   case ":$PATH:" in
     *":$dir:"*) ;;
     *)
       echo "==> ERROR: $dir is not in PATH." >&2
-      echo "    Add it to PATH in your shell config, then open a new terminal and run: lnk bootstrap" >&2
+      echo "    If it is missing, create it and log in again; otherwise add it to PATH in your shell config." >&2
+      echo "    Then open a new terminal and run: ~/.dotfiles/bootstrap.sh" >&2
       exit 1
       ;;
   esac
@@ -58,14 +54,9 @@ sudo apt-get update
 sudo apt-get install -y "${apt_packages[@]}"
 
 # Install non-apt packages
-if missing diff-highlight; then
-  echo "==> Installing diff-highlight..."
-  sudo ln -sf /usr/share/doc/git/contrib/diff-highlight/diff-highlight /usr/local/bin/diff-highlight
-  sudo chmod +x "$(realpath /usr/local/bin/diff-highlight)"
-fi
 if missing nvim; then
   echo "==> Installing nvim..."
-  download "https://github.com/neovim/neovim-releases/releases/download/stable/nvim-linux-{arch}.deb" "$TMP_DIR/nvim.deb"
+  download "https://github.com/neovim/neovim-releases/releases/latest/download/nvim-linux-{arch}.deb" "$TMP_DIR/nvim.deb"
   sudo dpkg -i "$TMP_DIR/nvim.deb"
 fi
 if missing claude; then
@@ -77,23 +68,4 @@ if missing podman; then
   download "https://github.com/mgoltzsche/podman-static/releases/latest/download/podman-linux-{arch}.tar.gz" "$TMP_DIR/podman.tar.gz"
   tar -xzf "$TMP_DIR/podman.tar.gz" -C "$TMP_DIR"
   sudo cp -R "$TMP_DIR"/podman-linux-*/usr "$TMP_DIR"/podman-linux-*/etc /
-  sudo ln -sf /usr/local/bin/podman /usr/local/bin/docker
-fi
-
-echo
-echo "==> Summary"
-for pkg in "${apt_packages[@]}"; do
-  version "$pkg" "$(dpkg-query -W -f='${source:Upstream-Version}' "$pkg")"
-done
-version "diff-highlight" "n/a (git contrib)"
-version "nvim"           "$(nvim --version | awk 'NR==1{print $2}')"
-version "claude"         "$(claude --version | awk '{print $1}')"
-version "podman"         "$(podman --version | awk '{print $3}')"
-
-echo
-if [ "${BASH_ALIASES_LOADED:-}" = "1" ]; then
-  echo "==> ~/.bash_aliases is loaded (BASH_ALIASES_LOADED=1)"
-else
-  echo "==> WARNING: ~/.bash_aliases is not loaded in the current shell (BASH_ALIASES_LOADED unset)." >&2
-  echo "    Check that ~/.bashrc sources ~/.bash_aliases, then run: source ~/.bashrc && lnk bootstrap" >&2
 fi

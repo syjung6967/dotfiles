@@ -10,6 +10,7 @@
 	defaultBranch = main
 [core]
 	editor = nvim
+	pager = perl /usr/share/doc/git/contrib/diff-highlight/diff-highlight | less
 [credential]
 	# Credential setup for HTTP(S)-based remotes.
 	#
@@ -19,36 +20,15 @@
 	# See https://github.com/git-ecosystem/git-credential-manager/blob/main/docs/configuration.md
 	# See also gitcredentials(7)
 	#helper = manager
-[log]
-	# Too long time to verify about lots of commits
-	#showSignature = true
 [branch]
 	sort = -committerdate
-[commit]
-	#gpgSign = true
-[tag]
-	#gpgSign = true
-[push]
-	#gpgSign = if-asked
 [diff]
 	tool = nvimdiff
 [merge]
 	tool = nvimdiff
 	conflictStyle = zdiff3
-[pager]
-	diff = diff-highlight | less
-	show = diff-highlight | less
-	log = diff-highlight | less
 [interactive]
-	diffFilter = diff-highlight
-
-#
-# Use SSH signature
-#
-[gpg]
-	format = ssh
-[gpg "ssh"]
-	allowedSignersFile = ~/.allowed_signers
+	diffFilter = perl /usr/share/doc/git/contrib/diff-highlight/diff-highlight
 
 #
 # Redirect SSH port (21) to HTTPS port (443) to detour firewall
@@ -68,7 +48,6 @@
 [alias]
 	alias = config --get-regexp '^alias.'
 	amend = commit --amend --no-edit
-	ci = commit --edit
 	co = checkout
 	d = diff --patch-with-stat
 	l = log --graph --date-order --date=relative --format='%C(auto)%h %s — %cd %an %d'
