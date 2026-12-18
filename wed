@@ -1,7 +1,6 @@
 #!/bin/sh
 # wed: git + symlink dotfiles manager
-# Portable POSIX sh: works regardless of CPU architecture (x86_64, aarch64, ...)
-# and OS (Linux, macOS, BSD, ...). Avoid GNU-only or platform-specific features.
+# Keep it POSIX sh: avoid GNU-only or platform-specific features.
 set -eu
 
 # WORK: git repo that holds the real files
@@ -21,7 +20,7 @@ link_all() {
     [ -f "$WORK/$rel" ] || { warn "$dst: not in repo, skipping"; continue; }
     # Replace symlinks only, never a real file or directory
     [ -L "$dst" ] && rm "$dst"
-    [ -e "$dst" ] && { warn "$dst: already exists, skipping"; continue; }
+    [ -e "$dst" ] && { warn "$dst: real file/dir exists, skipping"; continue; }
     # Link to the file in the repo, creating parent directories if needed
     mkdir -p "$(dirname "$dst")"
     ln -s "$WORK/$rel" "$dst"
@@ -30,9 +29,9 @@ link_all() {
 }
 
 case "${1:-}" in
-add)
+track)
   shift
-  [ $# -gt 0 ] || die "usage: wed add <file...>"
+  [ $# -gt 0 ] || die "usage: wed track <file...>"
   touch "$LIST"
   for f in "$@"; do
     abs=$(abspath "$f")
@@ -50,9 +49,9 @@ add)
     echo "$abs: tracked"
   done
   ;;
-rm)
+untrack)
   shift
-  [ $# -gt 0 ] || die "usage: wed rm <file...>"
+  [ $# -gt 0 ] || die "usage: wed untrack <file...>"
   for f in "$@"; do
     abs=$(abspath "$f")
     rel=${abs#"$HOME/"}
@@ -77,7 +76,7 @@ link)
   link_all
   ;;
 "")
-  die "usage: wed {add|rm|pull|link|<git command>}"
+  die "usage: wed {track|untrack|pull|link|<git command>}"
   ;;
 *)
   g "$@"

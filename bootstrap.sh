@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Release files use either name for the same architecture
+# Release files name the same architecture differently (e.g. x86_64 or amd64)
 case "$(uname -m)" in
   x86_64) arch_names=(x86_64 amd64) ;;
   aarch64) arch_names=(aarch64 arm64) ;;

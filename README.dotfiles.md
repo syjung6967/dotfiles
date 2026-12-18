@@ -19,7 +19,7 @@
 Git을 직접 다루고 싶지 않다면 dotfiles manager를 사용할 수 있다. ([비교표](https://www.chezmoi.io/comparison-table/))
 
 - [lnk](https://github.com/yarlson/lnk): Git wrapper에 가까운 도구. 심볼릭 링크 기반으로 관리한다. (`~/.vimrc` → `~/.config/lnk/.vimrc`)
-  - [GitHub Codespaces](https://docs.github.com/codespaces/setting-your-user-preferences/personalizing-github-codespaces-for-your-account#dotfiles)에서도 심볼링 링크 기반으로 관리
+  - [GitHub Codespaces](https://docs.github.com/codespaces/setting-your-user-preferences/personalizing-github-codespaces-for-your-account#dotfiles)에서도 심볼릭 링크 기반으로 관리
 - [mackup](https://github.com/lra/mackup): 앱별로 관리할 config 경로 목록이 미리 정의되어 있어 해당 파일들을 쉽게 동기화할 수 있다. ([neovim 예시](https://github.com/lra/mackup/blob/master/src/mackup/applications/neovim.cfg))
 - [dotdrop](https://github.com/deadc0de6/dotdrop): profile 기능이 충실한 dotfiles
 
