@@ -14,12 +14,12 @@
 [credential]
 	# Credential setup for HTTP(S)-based remotes.
 	#
-	# Do not use cache and store helpers for security
-	# Use secure persistent storage or Git Credential Manager (GCM)
-	#
 	# See https://github.com/git-ecosystem/git-credential-manager/blob/main/docs/configuration.md
 	# See also gitcredentials(7)
-	#helper = manager
+	helper = cache
+	#helper = !DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 git-credential-manager
+	credentialStore = cache
+	guiPrompt = false
 [branch]
 	sort = -committerdate
 [diff]
@@ -31,16 +31,6 @@
 	diffFilter = perl /usr/share/doc/git/contrib/diff-highlight/diff-highlight
 [stash]
 	showPatch = true
-
-#
-# Redirect SSH port (21) to HTTPS port (443) to detour firewall
-#
-[url "ssh://git@ssh.github.com:443/"]
-	insteadOf = https://github.com/
-[url "ssh://git@altssh.gitlab.com:443/"]
-	insteadOf = https://gitlab.com/
-[url "ssh://git@altssh.bitbucket.org:443/"]
-	insteadOf = https://bitbucket.org/
 
 #
 # Alias
