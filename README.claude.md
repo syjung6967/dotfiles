@@ -11,12 +11,12 @@
 
 ## 지침과 설정
 
-Claude는 세션을 시작할 때마다 이전 대화를 모르는 상태에서 시작함. 그래서 세션이 바뀌어도 유지할 내용은 [`CLAUDE.md`와 `MEMORY.md`](https://code.claude.com/docs/en/memory)에 저장하고, Claude Code의 동작은 [`settings.json`](https://code.claude.com/docs/en/settings)으로 설정함.
+Claude는 이전 대화를 모르는 상태로 세션을 시작하므로 세션이 바뀌어도 유지할 내용은 [`CLAUDE.md`와 `MEMORY.md`](https://code.claude.com/docs/en/memory)에 저장함. Claude Code의 동작은 [`settings.json`](https://code.claude.com/docs/en/settings)으로 설정함.
 
 | 구분 | 내용 | 작성자 | 적용 방식 |
 | --- | --- | --- | --- |
 | `CLAUDE.md` | Claude가 따를 지침 | 사용자 | 세션을 시작할 때 Claude가 읽음 |
-| `MEMORY.md` | Claude가 작업하며 저장한 memory의 목차 | Claude | 세션을 시작할 때 Claude가 앞부분(200줄 또는 25KB)만 읽고, 목차가 가리키는 파일은 필요할 때 읽음 |
+| `MEMORY.md` | Claude가 작업하며 저장한 memory의 목차 | Claude | 세션을 시작할 때 Claude가 앞부분 (200줄 또는 25KB)만 읽고 목차가 가리키는 파일은 필요할 때 읽음 |
 | `settings.json` | 권한, 샌드박스, 모델 등의 설정 | 사용자, Claude Code | Claude Code가 강제로 적용함 |
 
 각 파일의 위치는 다음과 같음.
@@ -41,6 +41,9 @@ Claude는 세션을 시작할 때마다 이전 대화를 모르는 상태에서 
 
 - **지침과 강제의 차이**: `CLAUDE.md`와 `MEMORY.md`는 Claude가 참고하는 글이라서 Claude가 지키지 않을 수 있음. 반드시 막아야 하는 동작은 `settings.json`의 권한 규칙으로 설정함.
 - **범위가 겹칠 때**: `CLAUDE.md`는 전역과 프로젝트 내용을 Claude가 모두 읽음. `settings.json`은 같은 항목이면 프로젝트 개인용, 프로젝트, 전역 순으로 우선하고 권한 규칙 같은 목록은 대부분 합쳐짐.
+- **전역 개인용 파일**: `~/.claude/`의 `CLAUDE.local.md`와 `settings.local.json`은 프로젝트의 개인용 파일과 달리 자동으로 적용되지 않으므로 따로 명시해야 함.
+  - `CLAUDE.local.md`: `~/.claude/CLAUDE.md`에 `@~/.claude/CLAUDE.local.md`를 적어야 함.
+  - `settings.local.json`: `claude --settings ~/.claude/settings.local.json`으로 실행해야 함.
 - **세션이 삭제될 때**: Claude Code는 30일이 지난 세션을 삭제하지만 `MEMORY.md`와 memory 파일은 삭제하지 않음. 세션 보관 기간은 `settings.json`의 `cleanupPeriodDays`로 바꿀 수 있음.
 - **`settings.json`으로 memory 기능 끄기**: `autoMemoryEnabled`를 `false`로 설정하면 Claude가 `MEMORY.md`를 사용하지 않음.
 
@@ -54,18 +57,18 @@ Claude는 세션을 시작할 때마다 이전 대화를 모르는 상태에서 
 `/init`으로 `CLAUDE.md`를 생성하기 전에 확인할 것:
 
 - `.gitignore`에 적힌 파일은 컨텍스트에 자동으로 들어가지 않으므로 따로 제거할 필요 없음.
-- `.gitignore`에 없는 파일은 Git이 추적하지 않아도 컨텍스트에 들어갈 수 있으므로 주의. 사용하지 않는 코드, binary blob, 민감한 데이터가 담긴 파일(`.env` 등)이 있다면 반드시 제거하거나 `.gitignore`에 추가.
+- `.gitignore`에 없는 파일은 Git이 추적하지 않아도 컨텍스트에 들어갈 수 있으므로 주의. 사용하지 않는 코드, binary blob, 민감한 데이터가 담긴 파일 (`.env` 등)이 있다면 반드시 제거하거나 `.gitignore`에 추가.
 
 환경 설정:
 
-- `DISABLE_TELEMETRY`: telemetry만 끄는 것이 아니라 Anthropic에서 기능 플래그를 받아 오는 것도 막음. 그래서 계정 설정이 기기 간에 공유되지 않음.
+- `DISABLE_TELEMETRY`: telemetry뿐 아니라 Anthropic에서 기능 플래그를 받아 오는 것도 막아 계정 설정이 기기 간에 공유되지 않음.
 - Claude에는 시스템 프롬프트와 동일한 기능이 없음. [설정] - [내 Claude]에서 모든 채팅에 적용되는 제한만 설정할 수 있음.
 - `autoUpdatesChannel`: 업데이트 채널 선택
 
 | 구분 | `stable` | `latest` |
 | --- | --- | --- |
 | 배포 시점 | 약 1주 검증 후 (태그 갱신 시점의 history는 없음) | 출시 즉시 (보통 출시와 동시에 태그 갱신) |
-| 안정성 | 큰 회귀(regression)가 있는 버전은 건너뜀 | 검증 기간 없음 |
+| 안정성 | 큰 회귀 (regression)가 있는 버전은 건너뜀 | 검증 기간 없음 |
 | 버그 수정 | hotfix가 패치되지 않으므로 주의 | 수정 버전이 바로 반영됨 |
 | 동작 예측 | 변경이 적고 느리게 들어와서 예측하기 쉬움 | 변경이 잦음 |
 
@@ -75,16 +78,16 @@ Claude는 세션을 시작할 때마다 이전 대화를 모르는 상태에서 
 
 - `deny`가 `allow`보다 항상 우선함. "~를 제외하고"처럼 예외를 지정하는 문법은 없음.
 - `Read` deny 규칙은 같은 경로의 `Edit`, `Write` 도구도 막음. 새 파일을 만드는 것도 막음.
-- `deny` 규칙만으로는 Bash 우회(`cat ~/...`)를 완전히 막을 수 없음.
+- `deny` 규칙만으로는 Bash 우회 (`cat ~/...`)를 완전히 막을 수 없음.
 - `permissions`에 설정한 규칙은 샌드박스에도 적용됨.
 
 `Read`, `Edit` 권한 규칙은 경로의 접두사에 따라 기준 위치가 달라짐.
 
 - `//path`: 파일시스템 루트 (절대 경로)
-  - `//**/.env`처럼 루트 바로 다음에 `**`가 오는 규칙은 **Linux 샌드박스(WSL2 포함)에서 동작하지 않음**
+  - `//**/.env`처럼 루트 바로 다음에 `**`가 오는 규칙은 **Linux 샌드박스 (WSL2 포함)에서 동작하지 않음**
 - `~/path`: 홈 디렉터리
 - `/path`: 규칙이 적힌 설정 파일 쪽. 절대 경로가 아니므로 주의.
-  - 프로젝트 설정(`<project>/.claude/settings.json`)에 적으면 `<project>`가 기준임. 예를 들어 `Read(/.github/workflows/**)`를 `deny`에 추가하면 Claude가 `<project>/.github/workflows`의 CI 설정에 접근하지 못함.
+  - 프로젝트 설정 (`<project>/.claude/settings.json`)에 적으면 `<project>`가 기준임. 예를 들어 `Read(/.github/workflows/**)`를 `deny`에 추가하면 Claude가 `<project>/.github/workflows`의 CI 설정에 접근하지 못함.
 - `./path` 또는 `path`: 현재 작업 디렉터리
 
 Git 저장소에서는 파일 접근만 차단하면 파일 내용이 읽히는 것을 완전히 막을 수 없음. 커밋된 적이 있는 파일은 내용이 `.git`에도 저장되어 있기 때문임.
@@ -109,9 +112,9 @@ git 명령어만 차단하는 방법과의 차이는 다음과 같음.
   - 작업 단위가 끝날 때마다 실행하면 좋음. 변경 범위가 작아 수정 내용을 확인하기 쉽고 불필요한 코드 위에 다음 작업이 쌓이지 않음.
 - `/code-review`: 변경 사항에서 버그를 찾아 보고함. `--fix`를 붙이면 수정까지 함.
   - PR을 올리기 전에 실행하면 좋음. 전체 변경 사항을 한 번에 검토하므로 작업 단위 사이에서 생긴 버그도 찾을 수 있고 리뷰어가 보기 전에 고칠 수 있음.
-- `/btw`: 물어본 대화를 별도 세션으로 fork할 수 있음. main 대화와 fork 대화를 모두 추적할 수 있고, Git을 사용 중이면 git worktree로 대화마다 변경 사항이 관리됨.
+- `/btw`: 물어본 대화를 별도 세션으로 fork할 수 있음. main 대화와 fork 대화를 모두 추적할 수 있고 Git을 사용 중이면 git worktree로 대화마다 변경 사항이 관리됨.
 - `/tasks`: 백그라운드 작업을 확인함. "~하는 중"이라고 보고했는데 작업이 없는 경우가 종종 있음. 이때는 계속 진행하라고 말하면 됨.
-- 세션 (대화 기록): `claude --continue`(가장 최근 세션)나 `claude --resume`(목록에서 선택)으로 재개함. 로컬에 저장되므로 다른 기기에서 사용하려면 세션이 열려 있는 PC에 접근해야 함. 기본 저장 기간은 30일이고 더 오래 남기려면 보관함에 둬야 함.
+- 세션 (대화 기록): `claude --continue` (가장 최근 세션)나 `claude --resume` (목록에서 선택)으로 재개함. 로컬에 저장되므로 다른 기기에서 사용하려면 세션이 열려 있는 PC에 접근해야 함. 기본 저장 기간은 30일이고 더 오래 남기려면 보관함에 둬야 함.
 - 디버깅: `--debug` 옵션으로 실행하면 `~/.claude/debug`에 로그 파일이 생성됨. 최신 로그의 symlink는 `~/.claude/debug/latest`.
 
 Claude Code가 백그라운드에서 작업하는 방법은 두 가지임.

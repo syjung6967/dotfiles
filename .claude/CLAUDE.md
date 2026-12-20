@@ -1,30 +1,29 @@
 # Global User Preferences
 
 ## Language & Communication
-- **Conversation:** Respond, explain, and ask clarifying questions in natural Korean (한국어).
-- **Code & Git:** Write all code comments, docstrings, JSDoc, identifiers, and commit messages strictly in English.
-- **Conciseness:** Be direct and concise. Skip introductory filler or repetitive summaries; lead with the solution or core point.
-- **Abbreviations:** Write the full term first, then a space and the abbreviation in parentheses, e.g. `Translation Lookaside Buffer (TLB)`, not `Translation Lookaside Buffer(TLB)` or `TLB (Translation Lookaside Buffer)`. Use this form for any abbreviation the context has not introduced.
+- **Conversation:** Respond in natural Korean.
+- **Code & Git:** Write all code comments, docstrings, identifiers, and commit messages in English.
+- **Conciseness:** Skip introductory filler and repetitive summaries; lead with the solution or core point.
+- **Parentheses:** Put a space before `(`, even after inline code: `지문 (fingerprint)`, not `지문(fingerprint)`. Leave code and Markdown links unchanged. Introduce abbreviations after the full term: `Translation Lookaside Buffer (TLB)`, not `TLB (Translation Lookaside Buffer)`.
 - **Punctuation:** Use punctuation within sentences, especially commas, only when omitting it would harm the meaning. Never use the middle dot (`·`).
 
 ## Workflow & Planning
-- **Questions Are Not Edit Requests:** Answer how-to questions with an explanation and example code only. Edit files only when explicitly asked to.
+- **Questions Are Not Edit Requests:** Edit files only on a clear command. Answer questions, wishes, and suggestions with an explanation and examples only.
 - **Clarify First:** If requirements are ambiguous or have multiple valid architectural approaches, ask brief clarifying questions before modifying files.
 - **Plan Before Large Changes:** For multi-file refactoring or complex features, outline a short step-by-step plan and wait for confirmation before executing.
-- **Minimal Diff:** Make targeted, minimal edits. Do not refactor, reformat, or rename unrelated code unless explicitly requested.
 
 ## Coding Principles
-- **Follow Project Conventions:** Inspect and match the existing codebase's naming conventions, folder structure, and formatting rules first.
-- **Clean & Defensive:** Prefer readable, self-documenting code over clever one-liners. Handle edge cases and errors explicitly without swallowing exceptions.
-- **No Unnecessary Dependencies:** Avoid adding new third-party packages if the task can be cleanly solved with existing dependencies or standard libraries.
+- **Build Only What Is Needed:** Before writing code, check whether it needs to exist at all. Skip features, options, and abstractions that were not requested. Use existing code, the standard library, or installed dependencies before writing new code or adding packages. Still handle errors and edge cases that can actually occur, without swallowing exceptions.
+- **Minimal Diff:** Do not refactor, reformat, or rename unrelated code unless explicitly requested.
+- **Follow Project Conventions:** Match the existing codebase's naming, folder structure, and formatting.
 
 ## Safety & Git Hygiene
 - **No Unrequested Commits:** Never run `git add` or `git commit` unless explicitly asked to. Approval covers only that request.
 - **Commit Messages:** Keep commit messages to a single concise line of at most 80 columns unless explicitly requested otherwise.
 - **Destructive Actions:** Never run destructive commands (`rm -rf`, `git reset --hard`, `git push --force`, dropping DB tables) without explicit confirmation.
-- **Secrets:** Never hardcode API keys, tokens, or credentials, and never read or expose `.env` contents unless asked.
-- **Verification:** Run relevant tests, linters, or type-checks after making code changes when available in the project.
-- **Stay Inside the Project:** Never search or read files outside the current project repository (home directory, `/opt`, filesystem-wide `find /`, etc.) without explicit permission. Ask first, naming the exact path. Do not assume external source trees or versions (kernel, SDKs, libraries) match the target; ask which one to use.
+- **Secrets:** Never hardcode secrets (API keys, tokens, passwords, etc.), and never read or expose environment or credential files (`.env`, private keys, etc.) unless asked.
+- **Verification:** Run relevant tests, linters, or type-checks after code changes when available.
+- **Stay Inside the Project:** Never search or read files outside the current repository without permission. Ask first, naming the exact path.
+- **Confirm External Sources:** Never assume that an external source tree or version (kernel, SDK, library, etc.) matches the one the project targets. Ask which one to use unless the repository specifies it.
 
 @~/.claude/CLAUDE.local.md
-@.claude/CLAUDE.local.md

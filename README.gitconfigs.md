@@ -38,10 +38,10 @@ See [git-config#_conditional_includes](https://git-scm.com/docs/git-config#_cond
 
 ## Signoff
 
-Signoff는 커밋할 때 `git commit -s`로 추가하고, 기존 커밋에는 `git rebase --signoff`로 추가.
+Signoff는 커밋할 때 `git commit -s`로 추가하고 기존 커밋에는 `git rebase --signoff`로 추가.
 
-Git hook이나 `format.signOff`(`git format-patch` 전용)로 signoff를 자동 추가할 수도 있지만 권장하지 않음.
-Git 공식 문서는 signoff 추가가 "의식적인 행위"(*conscious act*)여야 한다고 명시함.
+Git hook이나 `format.signOff` (`git format-patch` 전용)로 signoff를 자동 추가할 수도 있지만 권장하지 않음.
+Git 공식 문서는 signoff 추가가 "의식적인 행위" (*conscious act*)여야 한다고 명시함.
 Hook으로 넣는 것도 `commit-msg.sample`에는 "*bad idea in general*", `prepare-commit-msg.sample`에는 "*rarely a good idea*"라고 적혀 있음.
 
 자동 추가를 피해야 하는 이유:
@@ -62,14 +62,14 @@ Hook으로 넣는 것도 `commit-msg.sample`에는 "*bad idea in general*", `pre
 | 서명 시각 | 서명에 포함 | 서명에 없음 (Git은 커밋 시각으로 유효기간 확인) |
 | 만료일 | 공개키에 포함 | 검증하는 쪽의 `allowedSignersFile`에 기록 (SSH 인증서는 자체 포함) |
 | 폐기 | 소유자가 서명한 폐기 정보를 키 서버에 배포 | 검증하는 쪽의 `gpg.ssh.revocationFile`에 기록 |
-| 신뢰 | Web of trust (서로의 키에 서명) | Web of trust 없음. 검증자가 서명자의 공개키를 직접 등록하거나, 서명자에게 인증서를 발급한 CA를 신뢰 |
+| 신뢰 | Web of trust (서로의 키에 서명) | Web of trust 없음. 검증자가 서명자의 공개키를 직접 등록하거나 서명자에게 인증서를 발급한 CA를 신뢰 |
 
 GPG의 장점에도 한계가 있음:
 
-- **키 소유자 확인**: 키 서버는 배포만 담당하므로 가짜 키가 올라올 수 있음. Web of trust도 서명해 준 사람을 믿어야 하므로 결국 다른 경로로 지문(fingerprint)을 확인해야 함.
+- **키 소유자 확인**: 키 서버는 배포만 담당하므로 가짜 키가 올라올 수 있음. Web of trust도 서명해 준 사람을 믿어야 하므로 결국 다른 경로로 지문 (fingerprint)을 확인해야 함.
 - **폐기 정보 전파**: 상대가 폐기 정보를 받지 못하면 유출된 키가 계속 유효해 보임. 만료일을 짧게 잡고 주기적으로 연장해야 피해 기간이 제한됨.
 
-따라서 만료일을 꾸준히 관리하지 않거나 검증 결과(GitHub의 Verified 표시)에 의존한다면 GPG를 쓸 이점이 거의 없음.
+따라서 만료일을 꾸준히 관리하지 않거나 검증 결과 (GitHub의 Verified 표시)에 의존한다면 GPG를 쓸 이점이 거의 없음.
 
 GitHub에 SSH 키 등록
 
