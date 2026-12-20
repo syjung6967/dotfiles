@@ -95,11 +95,6 @@
     "failIfUnavailable": true,
     "allowUnsandboxedCommands": false
   },
-  "modelSettings": {
-    "claude-opus-5-5": {
-      "autoCompactWindow": 400000
-    }
-  },
   "autoUpdatesChannel": "stable",
   "theme": "auto",
   "autoCompactEnabled": true

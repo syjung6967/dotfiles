@@ -45,7 +45,7 @@ echo is /bin/echo
 
 ### mise
 
-[mise](https://github.com/jdx/mise)는 디렉토리별로 툴 버전을 지정할 수 있는 패키지 관리자다. 다음과 같은 한계가 있다.
+[mise](https://github.com/jdx/mise)는 폴더별로 툴 버전을 지정할 수 있는 패키지 관리자다. 다음과 같은 한계가 있다.
 
 - 바이너리로 배포되지 않는 툴은 대부분 지원하지 않는다. (예: `gcc`는 없지만 `gcc-arm-none-eabi`는 있음)
 - 미리 빌드된 바이너리를 받아오므로 시스템 라이브러리 버전이 낮으면 실행되지 않을 수 있다.

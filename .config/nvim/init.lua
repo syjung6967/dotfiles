@@ -172,6 +172,8 @@ vim.pack.add({
 --   claude (terminal mode) -> claude: <C-\> <C-n>
 
 require("claudecode").setup({
+  -- Pass the settings file explicitly because shell aliases do not apply here
+  terminal_cmd = "claude --settings " .. vim.fn.expand("~/.claude/settings.local.json"),
   -- Top-level aliases are supported and forwarded to terminal config
   git_repo_cwd = true,
 })

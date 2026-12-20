@@ -9,7 +9,7 @@
 - [CLAUDE.md 사용법](https://claude.com/ko/resources/articles/using-claude-md-files)
 - [Agentic coding 소개](https://claude.com/ko/resources/articles/introduction-to-agentic-coding)
 
-## 설정
+## 지침과 설정
 
 Claude는 세션을 시작할 때마다 이전 대화를 모르는 상태에서 시작함. 그래서 세션이 바뀌어도 유지할 내용은 [`CLAUDE.md`와 `MEMORY.md`](https://code.claude.com/docs/en/memory)에 저장하고, Claude Code의 동작은 [`settings.json`](https://code.claude.com/docs/en/settings)으로 설정함.
 
@@ -17,7 +17,6 @@ Claude는 세션을 시작할 때마다 이전 대화를 모르는 상태에서 
 | --- | --- | --- | --- |
 | `CLAUDE.md` | Claude가 따를 지침 | 사용자 | 세션을 시작할 때 Claude가 읽음 |
 | `MEMORY.md` | Claude가 작업하며 저장한 memory의 목차 | Claude | 세션을 시작할 때 Claude가 앞부분(200줄 또는 25KB)만 읽고, 목차가 가리키는 파일은 필요할 때 읽음 |
-| 세션 | 대화 기록 | Claude Code | 사용자가 `claude --resume`으로 재개할 때만 이어짐 |
 | `settings.json` | 권한, 샌드박스, 모델 등의 설정 | 사용자, Claude Code | Claude Code가 강제로 적용함 |
 
 각 파일의 위치는 다음과 같음.
@@ -50,11 +49,12 @@ Claude는 세션을 시작할 때마다 이전 대화를 모르는 상태에서 
 - `CLAUDE.md`에 사용자 참고용 메모를 남기려면 `<!-- -->` 주석을 사용함. Claude Code가 세션을 시작할 때 주석을 빼고 Claude에게 전달함.
 - `/doctor`: `CLAUDE.md`와 `settings.json`을 점검함.
 - `settings.json` 포맷팅: 공식 기능이 없으므로 `/config`에서 아무 값이나 바꿨다가 되돌리는 편법을 사용함.
+- `.claude/.cc-writes/`: 샌드박스가 작업 폴더의 `.claude` 폴더 접근을 제한하기 위해 강제로 만드는 빈 폴더. 작업이 끝나도 자동으로 삭제되지 않으므로 스크립트로 지우거나 무시하면 됨.
 
 `/init`으로 `CLAUDE.md`를 생성하기 전에 확인할 것:
 
-- `.gitignore`에 적힌 파일은 컨텍스트에 들어가지 않음. 사용하지 않는 코드나 binary blob이 있다면 반드시 제거.
-- `.env` 등에 민감한 데이터가 없는지 확인.
+- `.gitignore`에 적힌 파일은 컨텍스트에 자동으로 들어가지 않으므로 따로 제거할 필요 없음.
+- `.gitignore`에 없는 파일은 Git이 추적하지 않아도 컨텍스트에 들어갈 수 있으므로 주의. 사용하지 않는 코드, binary blob, 민감한 데이터가 담긴 파일(`.env` 등)이 있다면 반드시 제거하거나 `.gitignore`에 추가.
 
 환경 설정:
 
@@ -78,10 +78,32 @@ Claude는 세션을 시작할 때마다 이전 대화를 모르는 상태에서 
 - `deny` 규칙만으로는 Bash 우회(`cat ~/...`)를 완전히 막을 수 없음.
 - `permissions`에 설정한 규칙은 샌드박스에도 적용됨.
 
-샌드박스는 작업 디렉토리의 `.claude` 폴더 접근을 제한하기 위해 빈 폴더 `.claude/.cc-writes/`를 강제로 만듦.
-작업이 끝나도 자동으로 삭제되지 않으므로 스크립트로 지우거나 무시하면 됨.
+`Read`, `Edit` 권한 규칙은 경로의 접두사에 따라 기준 위치가 달라짐.
 
-## 사용법
+- `//path`: 파일시스템 루트 (절대 경로)
+  - `//**/.env`처럼 루트 바로 다음에 `**`가 오는 규칙은 **Linux 샌드박스(WSL2 포함)에서 동작하지 않음**
+- `~/path`: 홈 디렉터리
+- `/path`: 규칙이 적힌 설정 파일 쪽. 절대 경로가 아니므로 주의.
+  - 프로젝트 설정(`<project>/.claude/settings.json`)에 적으면 `<project>`가 기준임. 예를 들어 `Read(/.github/workflows/**)`를 `deny`에 추가하면 Claude가 `<project>/.github/workflows`의 CI 설정에 접근하지 못함.
+- `./path` 또는 `path`: 현재 작업 디렉터리
+
+Git 저장소에서는 파일 접근만 차단하면 파일 내용이 읽히는 것을 완전히 막을 수 없음. 커밋된 적이 있는 파일은 내용이 `.git`에도 저장되어 있기 때문임.
+
+- `Read` deny 규칙으로 막은 파일도 `git show HEAD:<file>`이나 `git log -p`로 내용을 읽을 수 있음. 원본 파일이 아니라 `.git`에서 읽으므로 샌드박스에서도 막히지 않음.
+- Claude가 로그와 커밋을 읽을 수 있으므로 삭제한 파일이나 `.gitignore`에 추가한 파일도 **이전 커밋에 남아 있는 내용이 읽힐 수 있음**.
+
+Git 히스토리를 Claude가 읽지 못하게 하려면 프로젝트 설정의 `permissions.deny`에 `Read(/.git/**)`를 추가해 `.git` 폴더를 차단하고 `git log`가 실패하는지 확인함.
+
+git 명령어만 차단하는 방법과의 차이는 다음과 같음.
+
+| 구분 | `.git` 폴더 읽기 차단 | git 명령어 차단 |
+| --- | --- | --- |
+| git 명령어 사용 | 사실상 불가 | 차단한 명령어만 불가 |
+| `permissions.deny` 설정 예시 | `Read(/.git/**)` | `Bash(git *)` 또는 `Bash(git log *)` |
+| 히스토리 노출 | 샌드박스가 제대로 적용되는 동안 막힘 | 등록한 명령어는 막히지만 우회하면 노출될 수 있음 |
+| 우회 경로 | 샌드박스가 적용되지 않으면 git 명령어나 스크립트 등 하위 프로세스로 읽을 수 있음 | 스크립트 안의 git 실행, `/usr/bin/git`처럼 다른 형태의 호출, `.git` 파일 직접 읽기 |
+
+## 명령어와 세션
 
 - `/simplify`: sub-agent를 띄워 코드를 리뷰하고 수정까지 함. 버그를 찾는 것이 아니라 중복 제거, 단순화 등 품질만 다룸.
   - 작업 단위가 끝날 때마다 실행하면 좋음. 변경 범위가 작아 수정 내용을 확인하기 쉽고 불필요한 코드 위에 다음 작업이 쌓이지 않음.
@@ -89,7 +111,7 @@ Claude는 세션을 시작할 때마다 이전 대화를 모르는 상태에서 
   - PR을 올리기 전에 실행하면 좋음. 전체 변경 사항을 한 번에 검토하므로 작업 단위 사이에서 생긴 버그도 찾을 수 있고 리뷰어가 보기 전에 고칠 수 있음.
 - `/btw`: 물어본 대화를 별도 세션으로 fork할 수 있음. main 대화와 fork 대화를 모두 추적할 수 있고, Git을 사용 중이면 git worktree로 대화마다 변경 사항이 관리됨.
 - `/tasks`: 백그라운드 작업을 확인함. "~하는 중"이라고 보고했는데 작업이 없는 경우가 종종 있음. 이때는 계속 진행하라고 말하면 됨.
-- 세션: 로컬에 저장되므로 다른 기기에서 사용하려면 세션이 열려 있는 PC에 접근해야 함. 기본 저장 기간은 30일이고 더 오래 남기려면 보관함에 둬야 함.
+- 세션 (대화 기록): `claude --continue`(가장 최근 세션)나 `claude --resume`(목록에서 선택)으로 재개함. 로컬에 저장되므로 다른 기기에서 사용하려면 세션이 열려 있는 PC에 접근해야 함. 기본 저장 기간은 30일이고 더 오래 남기려면 보관함에 둬야 함.
 - 디버깅: `--debug` 옵션으로 실행하면 `~/.claude/debug`에 로그 파일이 생성됨. 최신 로그의 symlink는 `~/.claude/debug/latest`.
 
 Claude Code가 백그라운드에서 작업하는 방법은 두 가지임.
@@ -101,7 +123,7 @@ Claude Code가 백그라운드에서 작업하는 방법은 두 가지임.
 | --- | --- | --- |
 | 실행 중인 작업을 백그라운드로 전환하는 방법 | `Ctrl+B` (tmux에서는 두 번) | `/bg` 또는 빈 입력창에서 `←` |
 | 처음부터 백그라운드에서 시작하는 방법 | Claude에게 요청 | `claude --bg "<prompt>"` |
-| 백그라운드 작업을 확인하는 방법 | `/tasks` | `claude agents` |
+| 백그라운드 작업을 확인하는 방법 | 입력창 아래의 작업 목록 또는 `/tasks` | `claude agents` |
 | 동작 원리 | Claude Code가 명령을 비동기로 실행하고 작업 ID를 바로 돌려받음 | 터미널과 분리된 supervisor 프로세스 (`claude daemon`)가 세션을 실행함 |
 | 사용자가 Claude Code를 종료하면 | 명령도 함께 종료됨 | 세션은 계속 실행됨 |
 
@@ -130,7 +152,7 @@ Claude Code가 백그라운드에서 작업하는 방법은 두 가지임.
 claudecode.nvim을 사용하면 Neovim에 열려 있는 버퍼의 LSP 진단을 Claude Code가 확인할 수 있음.
 서버가 전체 진단을 보내는지 확인하려면 Neovim에서 `:lua =vim.diagnostic.get()`를 실행함. 연 적 없는 파일의 진단도 목록에 나오면 전체 진단을 보내고 있는 것임.
 
-## 요금
+## 요금과 이용 정책
 
 - **구독 (Pro, Max 등)**: claude.ai, 데스크톱 및 모바일 앱, Claude Code 같은 Anthropic 자체 클라이언트에서만 사용 가능.
 - **API key**: 3rd-party에 LLM provider로 연결하는 방식이며 usage-based pricing이 적용됨.
