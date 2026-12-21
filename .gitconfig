@@ -14,12 +14,10 @@
 [credential]
 	# Credential setup for HTTP(S)-based remotes.
 	#
-	# See https://github.com/git-ecosystem/git-credential-manager/blob/main/docs/configuration.md
-	# See also gitcredentials(7)
+	# See gitcredentials(7) and git-credential(1)
+	# Do not use git-credential-store(1) helper for security
 	helper = cache
-	#helper = !DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 git-credential-manager
 	credentialStore = cache
-	guiPrompt = false
 [branch]
 	sort = -committerdate
 [diff]

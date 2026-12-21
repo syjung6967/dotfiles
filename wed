@@ -8,7 +8,7 @@ set -eu
 WORK="$HOME/.dotfiles"
 LIST="$WORK/.links"
 
-g() { (cd "$WORK" && git "$@"); }
+g() { git -C "$WORK" "$@"; }
 warn() { echo "wed: $*" >&2; }
 die() { warn "$@"; exit 1; }
 abspath() { (cd "$(dirname "$1")" && echo "$PWD/$(basename "$1")"); }
@@ -59,7 +59,7 @@ untrack)
     [ -L "$abs" ] && [ ! -d "$abs" ] || die "$abs: not a symlink to a file"
     # Replace the symlink with the real file from the repo
     mv "$WORK/$rel" "$abs"
-    (cd "$WORK" && rmdir -p "$(dirname "$rel")" 2>/dev/null) || :
+    rmdir -p "$WORK/$(dirname "$rel")" 2>/dev/null || :
     # Remove from .links (grep exits 1 when no lines remain)
     grep -vxF -- "$rel" "$LIST" >"$LIST.tmp" || :
     mv "$LIST.tmp" "$LIST"
@@ -68,8 +68,7 @@ untrack)
   done
   ;;
 pull)
-  shift
-  g pull "$@"
+  g "$@"
   link_all
   ;;
 link)

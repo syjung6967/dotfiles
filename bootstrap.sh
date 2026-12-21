@@ -49,23 +49,36 @@ for dir in "$HOME/.local/bin" /usr/local/bin; do
 done
 
 # Install apt packages
-apt_packages=(curl git jq ripgrep fd-find gdu shellcheck bubblewrap socat pv pbzip2 uidmap nftables)
+apt_packages=(curl git jq ripgrep fd-find gdu bubblewrap socat pv pbzip2 uidmap nftables)
 sudo apt-get update
 sudo apt-get install -y "${apt_packages[@]}"
 
-# Install non-apt packages
-if missing nvim; then
-  echo "==> Installing nvim..."
-  download "https://github.com/neovim/neovim-releases/releases/latest/download/nvim-linux-{arch}.deb" "$TMP_DIR/nvim.deb"
-  sudo dpkg -i "$TMP_DIR/nvim.deb"
-fi
+# Install the latest non-apt packages, replacing any installed version
+
+# nvim: neovim-releases provides .deb builds that also run on older glibc
+echo "==> Installing nvim..."
+download "https://github.com/neovim/neovim-releases/releases/latest/download/nvim-linux-{arch}.deb" "$TMP_DIR/nvim.deb"
+sudo dpkg -i "$TMP_DIR/nvim.deb"
+
+# claude updates itself, so install it only when missing
 if missing claude; then
   echo "==> Installing claude..."
   curl -fL https://claude.ai/install.sh | bash -s stable
 fi
+
+# podman: podman-static bundles podman and its runtime dependencies as static binaries
+echo "==> Installing podman..."
+download "https://github.com/mgoltzsche/podman-static/releases/latest/download/podman-linux-{arch}.tar.gz" "$TMP_DIR/podman.tar.gz"
+tar -xzf "$TMP_DIR/podman.tar.gz" -C "$TMP_DIR"
+# Copy the default config only on first install, to keep local changes
 if missing podman; then
-  echo "==> Installing podman..."
-  download "https://github.com/mgoltzsche/podman-static/releases/latest/download/podman-linux-{arch}.tar.gz" "$TMP_DIR/podman.tar.gz"
-  tar -xzf "$TMP_DIR/podman.tar.gz" -C "$TMP_DIR"
-  sudo cp -R "$TMP_DIR"/podman-linux-*/usr "$TMP_DIR"/podman-linux-*/etc /
+  sudo cp -R "$TMP_DIR"/podman-linux-*/etc /
 fi
+# Unlink first: overwriting a running binary fails with "Text file busy"
+sudo cp -R --remove-destination "$TMP_DIR"/podman-linux-*/usr /
+
+# The "stable" tag of shellcheck always points to its latest stable release
+echo "==> Installing shellcheck..."
+download "https://github.com/koalaman/shellcheck/releases/download/stable/shellcheck-stable.linux.{arch}.tar.gz" "$TMP_DIR/shellcheck.tar.gz"
+tar -xzf "$TMP_DIR/shellcheck.tar.gz" -C "$TMP_DIR"
+sudo install -m 755 "$TMP_DIR/shellcheck-stable/shellcheck" /usr/local/bin/shellcheck
